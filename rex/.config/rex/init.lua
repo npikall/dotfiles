@@ -3,6 +3,7 @@ rex.bind("cmd+e", "pane.zoom")
 rex.bind("cmd++", "client.font.increase")
 rex.bind("cmd+-", "client.font.decrease")
 rex.bind("cmd+0", "client.font.reset")
+rex.bind("alt+t", "pane.send_key", { key = "alt+t" })
 
 rex.mode("resize", { exclusive = true })
 rex.bind("cmd+r", "client.mode.enter", { name = "resize" })
