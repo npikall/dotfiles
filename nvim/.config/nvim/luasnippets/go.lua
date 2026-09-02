@@ -8,6 +8,14 @@ local sn = ls.snippet_node
 local fmt = require('luasnip.extras.fmt').fmt
 local rep = require('luasnip.extras').rep
 
+local function error_return(pos)
+  return c(pos, {
+    t 'return err',
+    sn(nil, fmt('return fmt.Errorf("{}: %w", err)', { i(1) })),
+    t 't.Fatal(err)',
+  })
+end
+
 return {
   -- Error check; cycle the return form with a choice keymap
   s(
@@ -19,12 +27,32 @@ if err != nil {{
 }}
 ]],
       {
-        c(1, {
-          t 'return err',
-          sn(nil, fmt('return fmt.Errorf("{}: %w", err)', { i(1) })),
-          t 't.Fatal(err)',
-        }),
+        error_return(1),
       }
+    )
+  ),
+
+  s(
+    { trig = 'ie', desc = 'Inline error check' },
+    fmt(
+      [[
+if err := {}; err != nil {{
+	{}
+}}
+]],
+      { i(1, 'foo()'), error_return(2) }
+    )
+  ),
+
+  s(
+    { trig = 'ib', desc = 'Inline bool check' },
+    fmt(
+      [[
+if {} := {}; {}{} {{
+	{}
+}}
+]],
+      { i(1, 'ok'), i(2, 'foo()'), c(3, { t '', t '!' }), rep(1), i(0) }
     )
   ),
 
