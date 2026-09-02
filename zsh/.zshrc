@@ -18,7 +18,7 @@ alias ls='eza -lh --git --group-directories-first --icons=auto'
 alias ll='ls -a'
 ignore() {
   local root
-  root=$(git rev-parse --show-toplevel) || return
+  root=$(jj root 2>/dev/null || git rev-parse --show-toplevel) || return
   printf '%s\n' "$@" >> "$root/.gitignore"
 }
 
@@ -65,6 +65,7 @@ jp() {
   fi
   jj git push "$@"
 }
+alias jpp='jp -c @'
 alias jd='jj diff'
 
 # Misspelled once, never again
@@ -79,7 +80,22 @@ fr() {
   fi
   local -a sed_i=(-i)
   [[ $OSTYPE == darwin* ]] && sed_i=(-i '')
-  rg -l0 -- "$1" | xargs -0 -r sed "${sed_i[@]}" "s/$1/$2/g"
+  # literal match: escape sed metachars (incl. "/") in pattern and replacement
+  local old=$(printf '%s' "$1" | sed 's/[][\/.*^$]/\\&/g')
+  local new=$(printf '%s' "$2" | sed 's/[\/&]/\\&/g')
+  rg -lF0 -- "$1" | xargs -0 -r sed "${sed_i[@]}" "s/$old/$new/g"
+}
+
+# [f]ind and [r]eplace with rege[x]: frx 'old.*regex' 'new\1'
+frx() {
+  if [[ $# -ne 2 ]]; then
+    echo "usage: frx <regex> <replacement>"
+    return 1
+  fi
+  local -a sed_i=(-i)
+  [[ $OSTYPE == darwin* ]] && sed_i=(-i '')
+  # escape "/" so it does not terminate the sed expression
+  rg -l0 -- "$1" | xargs -0 -r sed -E "${sed_i[@]}" "s/${1//\//\\/}/${2//\//\\/}/g"
 }
 
 function y() {
