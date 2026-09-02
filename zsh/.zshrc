@@ -14,6 +14,8 @@ alias dev='zellij --layout $HOME/.config/zellij/layouts/server.kdl'
 alias pomo='$HOME/scripts/pomo-mac.sh'
 alias gi='lazygit'
 alias got='go test ./...'
+alias cr='cargo run -q'
+alias ct='cargo test -q'
 alias ls='eza -lh --git --group-directories-first --icons=auto'
 alias ll='ls -a'
 ignore() {
