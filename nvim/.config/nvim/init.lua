@@ -437,7 +437,40 @@ do
     },
     ols = {},
     -- pyright = {},
-    -- rust_analyzer = {},
+    rust_analyzer = {
+      settings = {
+        ['rust-analyzer'] = {
+          check = {
+            command = 'clippy',
+            -- Mirrors [lints.clippy] of npikall/tiss-rs, as warnings.
+            -- Flags come after a project's own [lints] table, so they win over it.
+            extraArgs = {
+              '--',
+              '-Wclippy::pedantic',
+              '-Wclippy::nursery',
+              '-Wclippy::unwrap_used',
+              '-Wclippy::expect_used',
+              '-Wclippy::indexing_slicing',
+              '-Wclippy::arithmetic_side_effects',
+              '-Wclippy::unreachable',
+              '-Wclippy::unimplemented',
+              '-Wclippy::unchecked_time_subtraction',
+              '-Wclippy::todo',
+              '-Wclippy::string_slice',
+              '-Wclippy::panic_in_result_fn',
+              '-Wclippy::panic',
+              '-Wclippy::exit',
+              '-Wclippy::as_conversions',
+            },
+            -- clippy.toml options (allow unwrap/expect/panic/indexing in tests) have no CLI flag,
+            -- so point clippy at the clippy.toml next to this file.
+            extraEnv = {
+              CLIPPY_CONF_DIR = vim.fn.stdpath 'config',
+            },
+          },
+        },
+      },
+    },
     -- ts_ls = {},
     stylua = {}, -- Used to format Lua code
     markdownlint = {},
@@ -540,7 +573,7 @@ do
     },
     -- You can also specify external formatters in here.
     formatters_by_ft = {
-      -- rust = { 'rustfmt' },
+      rust = { 'rustfmt' },
       -- Conform can also run multiple formatters sequentially
       go = { 'gofumpt' },
       python = { 'ruff' },
