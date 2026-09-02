@@ -11,7 +11,7 @@ do
   vim.g.have_nerd_font = true
   vim.o.number = true
   vim.o.relativenumber = true
-  vim.o.colorcolumn = '88'
+  vim.o.colorcolumn = '100'
   -- Enable mouse mode, can be useful for resizing splits for example!
   vim.o.mouse = 'a'
   -- Don't show the mode, since it's already in the status line
@@ -441,10 +441,15 @@ do
       settings = {
         formatterMode = 'typstyle',
         formatterProseWrap = true,
-        formatterPrintWidth = 88,
+        formatterPrintWidth = 100,
       },
     },
-    ols = {},
+    ols = {
+      init_options = {
+        checker_args = '-strict-style',
+      },
+    },
+    zls = {},
     -- pyright = {},
     rust_analyzer = {
       settings = {
@@ -481,7 +486,14 @@ do
       },
     },
     -- ts_ls = {},
-    stylua = {}, -- Used to format Lua code
+    stylua = { -- Used to format Lua code
+      cmd = function(dispatchers, config)
+        local cmd = { 'stylua', '--lsp' }
+        -- The flag beats a project's config, so pass it only when there is none.
+        if not config.root_dir then table.insert(cmd, '--column-width=100') end
+        return vim.lsp.rpc.start(cmd, dispatchers)
+      end,
+    },
     markdownlint = {},
     zizmor = {},
     -- Special Lua Config, as recommended by neovim help docs
@@ -518,6 +530,12 @@ do
       },
     },
     ruff = {
+      init_options = {
+        settings = {
+          lineLength = 100,
+          configurationPreference = 'filesystemFirst',
+        },
+      },
       on_attach = function(client, bufnr)
         client.server_capabilities.hoverProvider = false
         vim.api.nvim_create_autocmd('BufWritePre', {
@@ -544,6 +562,7 @@ do
   vim.list_extend(ensure_installed, {
     -- You can add other tools here that you want Mason to install
     'prettier', -- Used to format markdown and json
+    'golines', -- Used to wrap long Go lines
   })
   require('mason-tool-installer').setup { ensure_installed = ensure_installed }
   for name, server in pairs(servers) do
@@ -570,6 +589,8 @@ do
         json = true,
         markdown = true,
         typst = true,
+        odin = true,
+        rust = true,
       }
       if enabled_filetypes[vim.bo[bufnr].filetype] then
         return { timeout_ms = 500 }
@@ -584,7 +605,7 @@ do
     formatters_by_ft = {
       rust = { 'rustfmt' },
       -- Conform can also run multiple formatters sequentially
-      go = { 'gofumpt' },
+      go = { 'golines', 'gofumpt' },
       python = { 'ruff' },
       json = { 'prettier' },
       -- prettier hard-wraps prose (see the prepend_args below); markdownlint
@@ -598,11 +619,11 @@ do
     },
     formatters = {
       prettier = {
-        -- Wrap markdown prose at 80 columns so markdownlint's MD013 stays quiet.
-        -- Other filetypes keep prettier's defaults.
+        -- `file-override` lets a project's .prettierrc or .editorconfig beat these flags.
         prepend_args = function(_, ctx)
-          if vim.bo[ctx.buf].filetype == 'markdown' then return { '--prose-wrap', 'always', '--print-width', '80' } end
-          return {}
+          local args = { '--config-precedence', 'file-override', '--print-width', '100' }
+          if vim.bo[ctx.buf].filetype == 'markdown' then vim.list_extend(args, { '--prose-wrap', 'always' }) end
+          return args
         end,
       },
     },

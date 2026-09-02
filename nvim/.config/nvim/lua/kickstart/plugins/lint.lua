@@ -7,7 +7,7 @@ lint.linters_by_ft = {
   markdown = { 'markdownlint' }, -- Make sure to install `markdownlint` via mason / npm
 }
 
--- MD013/line-length is off: conform hard-wraps markdown prose at 80 on save
+-- MD013/line-length is off: conform hard-wraps markdown prose on save
 -- via prettier, and prettier cannot break tables, code blocks or long URLs.
 -- The trailing `--` terminates the variadic `--disable` list.
 lint.linters.markdownlint.args = { '--stdin', '--disable', 'MD013', '--' }
