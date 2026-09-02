@@ -3,6 +3,7 @@ local s = ls.snippet
 local i = ls.insert_node
 local t = ls.text_node
 local c = ls.choice_node
+local f = ls.function_node
 local sn = ls.snippet_node
 local fmt = require('luasnip.extras.fmt').fmt
 local rep = require('luasnip.extras').rep
@@ -209,6 +210,65 @@ defer {}.Close()
 
   -- Wrap error
   s({ trig = 'errw', desc = 'Wrap error' }, fmt('fmt.Errorf("{}: %w", err)', { i(1) })),
+
+  -- Enum with iota
+  s(
+    { trig = 'enum', desc = 'Enum with iota' },
+    fmt(
+      [[
+type {} int
+
+const (
+	{}{} {} = iota
+	{}
+)
+]],
+      { i(1, 'Name'), rep(1), i(2, 'First'), rep(1), i(0) }
+    )
+  ),
+
+  -- Enum with iota and String method
+  s(
+    { trig = 'enums', desc = 'Enum with String method' },
+    fmt(
+      [[
+type {} int
+
+const (
+	{}{} {} = iota
+	{}
+)
+
+var {}Names = map[{}]string{{
+	{}{}: "{}",
+	{}
+}}
+
+func (e {}) String() string {{
+	return {}Names[e]
+}}
+]],
+      {
+        i(1, 'Name'),
+        rep(1),
+        i(2, 'First'),
+        rep(1),
+        i(4),
+        f(function(args)
+          return args[1][1]:sub(1, 1):lower() .. args[1][1]:sub(2)
+        end, { 1 }),
+        rep(1),
+        rep(1),
+        rep(2),
+        i(3, 'first'),
+        i(0),
+        rep(1),
+        f(function(args)
+          return args[1][1]:sub(1, 1):lower() .. args[1][1]:sub(2)
+        end, { 1 }),
+      }
+    )
+  ),
 
   -- Structured log
   s({ trig = 'sl', desc = 'slog.Info' }, fmt('slog.{}("{}", "{}", {})', { c(1, { t 'Info', t 'Debug', t 'Warn', t 'Error' }), i(2, 'msg'), i(3, 'key'), i(4, 'val') })),
